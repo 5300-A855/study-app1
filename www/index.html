@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#f6f7fb" />
+    <title>My Study App</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">Good morning</p>
+          <h1 id="page-title">Today</h1>
+        </div>
+        <button class="avatar" type="button" aria-label="Open profile">JS</button>
+      </header>
+
+      <section id="today-view" class="view active" data-view="today">
+        <article class="hero-card">
+          <div>
+            <p class="hero-kicker">Daily goal</p>
+            <h2><span id="goal-count">0</span> / <span id="goal-target">20</span> cards</h2>
+          </div>
+          <div class="progress-ring" id="progress-ring">
+            <span id="goal-percent">0%</span>
+          </div>
+        </article>
+
+        <div class="section-heading">
+          <h2>Study</h2>
+        </div>
+        <div class="study-grid">
+          <button class="study-card flashcards" type="button" data-action="study">
+            <span class="study-icon">Aa</span>
+            <span>
+              <strong>Flashcards</strong>
+              <small id="card-count">0 cards</small>
+            </span>
+            <span class="arrow">→</span>
+          </button>
+          <button class="study-card review" type="button" data-action="review">
+            <span class="study-icon">✓</span>
+            <span>
+              <strong>Quick review</strong>
+              <small>Review marked cards</small>
+            </span>
+            <span class="arrow">→</span>
+          </button>
+        </div>
+
+        <div class="section-heading">
+          <h2>Subjects</h2>
+          <button class="text-button" type="button" data-action="cards">View all</button>
+        </div>
+        <div id="subject-list" class="subject-list"></div>
+      </section>
+
+      <section id="cards-view" class="view" data-view="cards">
+        <div class="cards-toolbar">
+          <label class="search">
+            <span aria-hidden="true">⌕</span>
+            <input id="search-input" type="search" placeholder="Search cards" />
+          </label>
+          <button class="add-button" type="button" data-action="add-card" aria-label="Add card">+</button>
+        </div>
+        <div id="card-list" class="card-list"></div>
+      </section>
+
+      <section id="progress-view" class="view" data-view="progress">
+        <div class="stats-grid">
+          <article class="stat-card">
+            <p>Studied</p>
+            <strong id="stat-studied">0</strong>
+            <small>cards</small>
+          </article>
+          <article class="stat-card">
+            <p>Accuracy</p>
+            <strong id="stat-accuracy">0%</strong>
+            <small>today</small>
+          </article>
+          <article class="stat-card">
+            <p>Streak</p>
+            <strong id="stat-streak">0</strong>
+            <small>days</small>
+          </article>
+        </div>
+        <div class="section-heading"><h2>Weekly activity</h2></div>
+        <div class="chart-card">
+          <div id="week-chart" class="week-chart"></div>
+        </div>
+      </section>
+
+      <nav class="bottom-nav" aria-label="Main navigation">
+        <button class="nav-item active" type="button" data-tab="today">
+          <span aria-hidden="true">⌂</span><small>Today</small>
+        </button>
+        <button class="nav-item" type="button" data-tab="cards">
+          <span aria-hidden="true">▤</span><small>Cards</small>
+        </button>
+        <button class="nav-item" type="button" data-tab="progress">
+          <span aria-hidden="true">⌁</span><small>Progress</small>
+        </button>
+      </nav>
+    </main>
+
+    <dialog id="card-dialog">
+      <form id="card-form">
+        <div class="dialog-heading">
+          <h2>Add a flashcard</h2>
+          <button class="close-button" type="button" data-action="close-dialog" aria-label="Close">×</button>
+        </div>
+        <label>Subject
+          <select id="card-subject" required>
+            <option value="Mathematics">Mathematics</option>
+            <option value="Science">Science</option>
+            <option value="History">History</option>
+            <option value="Literature">Literature</option>
+          </select>
+        </label>
+        <label>Question
+          <textarea id="card-question" required maxlength="180" placeholder="What do you want to remember?"></textarea>
+        </label>
+        <label>Answer
+          <textarea id="card-answer" required maxlength="300" placeholder="Enter the answer"></textarea>
+        </label>
+        <button class="primary-button" type="submit">Add card</button>
+      </form>
+    </dialog>
+
+    <dialog id="study-dialog">
+      <div class="study-header">
+        <button class="close-button" type="button" data-action="close-study" aria-label="Close">×</button>
+        <span id="study-progress">1 / 1</span>
+      </div>
+      <button id="flashcard" class="flashcard" type="button" aria-label="Flip flashcard">
+        <span id="flashcard-label">Question</span>
+        <strong id="flashcard-text"></strong>
+        <small id="flip-hint">Tap to reveal answer</small>
+      </button>
+      <div id="answer-actions" class="answer-actions">
+        <button type="button" class="answer-button missed" data-grade="missed">Again</button>
+        <button type="button" class="answer-button good" data-grade="good">Got it</button>
+      </div>
+    </dialog>
+
+    <script src="app.js"></script>
+  </body>
+</html>
