@@ -52,7 +52,10 @@
 
         <div class="section-heading">
           <h2 data-i18n="subjects">Subjects</h2>
-          <button class="text-button" type="button" data-action="cards" data-i18n="viewAll">View all</button>
+          <div class="section-actions">
+            <button class="text-button" type="button" data-action="cards" data-i18n="viewAll">View all</button>
+            <button class="text-button" type="button" data-action="add-subject" data-i18n="addSubjectQuick">+ Add subject</button>
+          </div>
         </div>
         <div id="subject-list" class="subject-list"></div>
       </section>
@@ -64,6 +67,15 @@
             <input id="search-input" type="search" placeholder="Search cards" data-i18n-placeholder="searchCards" />
           </label>
           <button class="add-button" type="button" data-action="add-card" data-i18n-aria-label="addCard" aria-label="Add card">+</button>
+        </div>
+        <div class="cards-selection">
+          <label class="filter-label">
+            <select id="subject-filter" data-i18n-aria-label="filterSubjects" aria-label="Filter by subject"></select>
+          </label>
+          <button class="selection-study-button" type="button" data-action="study-selection">
+            <span data-i18n="studySelection">Study selection</span>
+            <span id="selection-count" aria-live="polite"></span>
+          </button>
         </div>
         <div id="card-list" class="card-list"></div>
       </section>
@@ -114,14 +126,6 @@
         </div>
         <label><span data-i18n="subject">Subject</span>
           <select id="card-subject" required>
-            <option value="Mathematics" data-subject="Mathematics">Mathematics</option>
-            <option value="Science" data-subject="Science">Science</option>
-            <option value="History" data-subject="History">History</option>
-            <option value="Literature" data-subject="Literature">Literature</option>
-            <option value="Geography" data-subject="Geography">Geography</option>
-            <option value="Biology" data-subject="Biology">Biology</option>
-            <option value="Computer Science" data-subject="Computer Science">Computer Science</option>
-            <option value="Languages" data-subject="Languages">Languages</option>
           </select>
         </label>
         <label><span data-i18n="question">Question</span>
@@ -131,6 +135,32 @@
           <textarea id="card-answer" required maxlength="300" placeholder="Enter the answer" data-i18n-placeholder="answerPlaceholder"></textarea>
         </label>
         <button class="primary-button" type="submit" data-i18n="addCard">Add card</button>
+      </form>
+    </dialog>
+
+    <dialog id="subject-dialog">
+      <form id="subject-form">
+        <div class="dialog-heading">
+          <h2 data-i18n="addSubject">Add subject</h2>
+          <button class="close-button" type="button" data-action="close-subject-dialog" data-i18n-aria-label="close" aria-label="Close">×</button>
+        </div>
+        <label>
+          <span data-i18n="subjectName">Subject name</span>
+          <input id="subject-name" type="text" required maxlength="40" autocomplete="off" placeholder="e.g. Physics" data-i18n-placeholder="subjectNamePlaceholder" />
+        </label>
+        <label>
+          <span data-i18n="subjectColor">Color</span>
+          <select id="subject-color">
+            <option value="purple" data-i18n="purple">Purple</option>
+            <option value="teal" data-i18n="teal">Teal</option>
+            <option value="orange" data-i18n="orange">Orange</option>
+            <option value="rose" data-i18n="rose">Rose</option>
+            <option value="green" data-i18n="green">Green</option>
+            <option value="blue" data-i18n="blue">Blue</option>
+          </select>
+        </label>
+        <p id="subject-status" class="alarm-status" role="status"></p>
+        <button class="primary-button" type="submit" data-i18n="saveSubject">Save subject</button>
       </form>
     </dialog>
 

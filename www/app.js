@@ -1,4 +1,4 @@
-const subjects = {
+const builtInSubjects = {
   Mathematics: { color: "#6d64dc", initial: "M" },
   Science: { color: "#63adb1", initial: "S" },
   History: { color: "#e79a64", initial: "H" },
@@ -8,6 +8,27 @@ const subjects = {
   "Computer Science": { color: "#4b86d7", initial: "C" },
   Languages: { color: "#b86fd1", initial: "A" }
 };
+
+const subjectColorPalette = {
+  purple: "#6d64dc",
+  teal: "#63adb1",
+  orange: "#e79a64",
+  rose: "#dc7f9b",
+  green: "#56a88a",
+  blue: "#4b86d7"
+};
+const storedCustomSubjects = JSON.parse(localStorage.getItem("studySubjects") || "[]");
+let customSubjects = Array.isArray(storedCustomSubjects) ? storedCustomSubjects : [];
+const subjects = Object.assign(Object.create(null), builtInSubjects);
+customSubjects = customSubjects.filter(subject =>
+  subject && typeof subject.name === "string" && subject.name.trim()
+  && typeof subject.color === "string" && /^#[0-9a-f]{6}$/i.test(subject.color)
+);
+customSubjects.forEach(subject => {
+  if (!Object.keys(subjects).some(name => name.toLocaleLowerCase() === subject.name.toLocaleLowerCase())) {
+    subjects[subject.name] = { color: subject.color, initial: Array.from(subject.name.trim())[0].toLocaleUpperCase() };
+  }
+});
 
 const subjectKeys = {
   Mathematics: "mathematics",
@@ -24,7 +45,14 @@ const translations = {
   en: {
     appName: "My Study App", greeting: "Good morning", today: "Today", dailyGoal: "Daily goal", study: "Study",
     flashcards: "Flashcards", quickReview: "Quick review", reviewMarked: "Review marked cards",
-    subjects: "Subjects", viewAll: "View all", searchCards: "Search cards", studied: "Studied",
+    subjects: "Subjects", viewAll: "View all", addSubject: "Add subject", addSubjectQuick: "+ Add subject", subjectName: "Subject name",
+    subjectNamePlaceholder: "e.g. Physics", subjectNameRequired: "Enter a subject name.",
+    subjectColor: "Color", saveSubject: "Save subject",
+    duplicateSubject: "A subject with this name already exists.", allSubjects: "All subjects",
+    filterSubjects: "Filter by subject", studySelection: "Study selection", selectCard: "Select card",
+    deleteCard: "Delete card",
+    deleteConfirm: "Delete this flashcard?", teal: "Teal", orange: "Orange",
+    searchCards: "Search cards", studied: "Studied",
     cards: "cards", cardLibrary: "Cards", accuracy: "Accuracy", todayLower: "today", streak: "Streak", days: "days",
     weeklyActivity: "Weekly activity", progress: "Progress", addFlashcard: "Add a flashcard",
     close: "Close", subject: "Subject", question: "Question", answer: "Answer",
@@ -51,7 +79,15 @@ const translations = {
   bn: {
     appName: "আমার পড়াশোনার অ্যাপ", greeting: "শুভ সকাল", today: "আজ", dailyGoal: "দৈনিক লক্ষ্য", study: "পড়াশোনা",
     flashcards: "ফ্ল্যাশকার্ড", quickReview: "দ্রুত পুনরালোচনা", reviewMarked: "চিহ্নিত কার্ডগুলো দেখুন",
-    subjects: "বিষয়সমূহ", viewAll: "সব দেখুন", searchCards: "কার্ড খুঁজুন", studied: "পড়া হয়েছে",
+    subjects: "বিষয়সমূহ", viewAll: "সব দেখুন", addSubject: "বিষয় যোগ করুন",
+    addSubjectQuick: "+ বিষয় যোগ করুন", subjectName: "বিষয়ের নাম",
+    subjectNamePlaceholder: "যেমন: পদার্থবিজ্ঞান", subjectNameRequired: "একটি বিষয়ের নাম লিখুন।",
+    subjectColor: "রং", saveSubject: "বিষয় সংরক্ষণ",
+    duplicateSubject: "এই নামে একটি বিষয় ইতিমধ্যে আছে।", allSubjects: "সব বিষয়",
+    filterSubjects: "বিষয় অনুযায়ী বাছুন", studySelection: "নির্বাচিতগুলো পড়ুন",
+    selectCard: "কার্ড নির্বাচন করুন", deleteCard: "কার্ড মুছুন",
+    deleteConfirm: "এই ফ্ল্যাশকার্ডটি মুছবেন?", teal: "টিল", orange: "কমলা",
+    searchCards: "কার্ড খুঁজুন", studied: "পড়া হয়েছে",
     cards: "টি কার্ড", cardLibrary: "কার্ডসমূহ", accuracy: "সঠিকতার হার", todayLower: "আজ", streak: "ধারাবাহিকতা", days: "দিন",
     weeklyActivity: "সাপ্তাহিক কার্যকলাপ", progress: "অগ্রগতি", addFlashcard: "ফ্ল্যাশকার্ড যোগ করুন",
     close: "বন্ধ করুন", subject: "বিষয়", question: "প্রশ্ন", answer: "উত্তর",
@@ -94,6 +130,7 @@ let cards = savedCards ? JSON.parse(savedCards) : seedCards;
 let daily = JSON.parse(localStorage.getItem("studyDaily") || '{"studied":0,"correct":0,"incorrect":0}');
 let settings = JSON.parse(localStorage.getItem("studySettings") || '{"language":"en","theme":"light","accent":"purple","alarmEnabled":false,"alarmTime":"19:00"}');
 let studyQueue = [];
+const selectedCardIds = new Set();
 let studyIndex = 0;
 let showingAnswer = false;
 const alarmNotificationId = 53001;
@@ -104,7 +141,41 @@ function t(key) {
 }
 
 function subjectName(name) {
-  return t(subjectKeys[name] || name);
+  return Object.prototype.hasOwnProperty.call(subjectKeys, name) ? t(subjectKeys[name]) : name;
+}
+
+function updateSubjectControls() {
+  const cardSelect = document.querySelector("#card-subject");
+  const filterSelect = document.querySelector("#subject-filter");
+  const selectedCardSubject = cardSelect.value;
+  const selectedFilterSubject = filterSelect.value;
+
+  cardSelect.replaceChildren();
+  filterSelect.replaceChildren();
+
+  const allOption = document.createElement("option");
+  allOption.value = "";
+  allOption.textContent = t("allSubjects");
+  filterSelect.append(allOption);
+
+  Object.keys(subjects).forEach(name => {
+    const option = document.createElement("option");
+    option.value = name;
+    option.textContent = subjectName(name);
+    cardSelect.append(option);
+
+    const filterOption = document.createElement("option");
+    filterOption.value = name;
+    filterOption.textContent = subjectName(name);
+    filterSelect.append(filterOption);
+  });
+
+  if (Object.hasOwn(subjects, selectedCardSubject)) cardSelect.value = selectedCardSubject;
+  if (selectedFilterSubject && Object.hasOwn(subjects, selectedFilterSubject)) {
+    filterSelect.value = selectedFilterSubject;
+  } else {
+    filterSelect.value = "";
+  }
 }
 
 function applySettings() {
@@ -122,9 +193,7 @@ function applySettings() {
   document.querySelectorAll("[data-i18n-aria-label]").forEach(element => {
     element.setAttribute("aria-label", t(element.dataset.i18nAriaLabel));
   });
-  document.querySelectorAll("[data-subject]").forEach(option => {
-    option.textContent = subjectName(option.dataset.subject);
-  });
+  updateSubjectControls();
   document.querySelector("#language-setting").value = settings.language;
   document.querySelector("#theme-setting").value = settings.theme;
   document.querySelector("#accent-setting").value = settings.accent;
@@ -152,29 +221,99 @@ function switchTab(tab) {
 
 function renderSubjects() {
   const list = document.querySelector("#subject-list");
-  list.innerHTML = Object.entries(subjects).map(([name, subject]) => {
+  list.replaceChildren();
+  Object.entries(subjects).forEach(([name, subject]) => {
     const count = cards.filter(card => card.subject === name).length;
-    return `<article class="subject-row">
-      <span class="subject-dot" style="background:${subject.color}">${subject.initial}</span>
-      <span><strong>${subjectName(name)}</strong><small>${t(count === 1 ? "oneCard" : "manyCards").replace("{count}", count)}</small></span>
-      <span class="subject-count">${count ? t("studySubject") : t("emptySubject")} ›</span>
-    </article>`;
-  }).join("");
+    const row = document.createElement("button");
+    row.type = "button";
+    row.className = "subject-row";
+    row.setAttribute("aria-label", `${subjectName(name)}: ${t("studySubject")}`);
+
+    const dot = document.createElement("span");
+    dot.className = "subject-dot";
+    dot.style.backgroundColor = subject.color;
+    dot.textContent = subject.initial;
+
+    const details = document.createElement("span");
+    const title = document.createElement("strong");
+    title.textContent = subjectName(name);
+    const countLabel = document.createElement("small");
+    countLabel.textContent = t(count === 1 ? "oneCard" : "manyCards").replace("{count}", count);
+    details.append(title, countLabel);
+
+    const studyLabel = document.createElement("span");
+    studyLabel.className = "subject-count";
+    studyLabel.textContent = `${count ? t("studySubject") : t("emptySubject")} ›`;
+    row.append(dot, details, studyLabel);
+    row.addEventListener("click", () => {
+      switchTab("cards");
+      document.querySelector("#subject-filter").value = name;
+      document.querySelector("#card-subject").value = name;
+      renderCards();
+    });
+    list.append(row);
+  });
 }
 
-function renderCards(query = "") {
+function getFilteredCards(query = document.querySelector("#search-input").value,
+  selectedSubject = document.querySelector("#subject-filter").value) {
   const normalized = query.trim().toLowerCase();
-  const filtered = cards.filter(card =>
-    `${card.question} ${card.answer} ${card.subject}`.toLowerCase().includes(normalized)
+  return cards.filter(card =>
+    (!selectedSubject || card.subject === selectedSubject)
+    && `${card.question} ${card.answer} ${card.subject} ${subjectName(card.subject)}`.toLowerCase().includes(normalized)
   );
+}
+
+function renderCards(query = document.querySelector("#search-input").value) {
+  const filtered = getFilteredCards(query);
   const list = document.querySelector("#card-list");
-  list.innerHTML = filtered.length ? filtered.map(card => `
-    <article class="card-row">
-      <span class="tag">${subjectName(card.subject)}</span>
-      <p>${escapeHtml(card.question)}</p>
-      <small>${escapeHtml(card.answer)}</small>
-    </article>
-  `).join("") : `<article class="card-row"><p>${t("noCards")}</p><small>${t("noCardsHint")}</small></article>`;
+  list.replaceChildren();
+  updateSelectionCount();
+  if (!filtered.length) {
+    const empty = document.createElement("article");
+    empty.className = "card-row";
+    const message = document.createElement("p");
+    message.textContent = t("noCards");
+    const hint = document.createElement("small");
+    hint.textContent = t("noCardsHint");
+    empty.append(message, hint);
+    list.append(empty);
+    return;
+  }
+
+  filtered.forEach(card => {
+    const row = document.createElement("article");
+    row.className = "card-row";
+    const tag = document.createElement("span");
+    tag.className = "tag";
+    tag.textContent = subjectName(card.subject);
+    const question = document.createElement("p");
+    question.textContent = card.question;
+    const answer = document.createElement("small");
+    answer.textContent = card.answer;
+    const selectLabel = document.createElement("label");
+    selectLabel.className = "card-select-label";
+    const select = document.createElement("input");
+    select.type = "checkbox";
+    select.className = "card-select";
+    select.dataset.selectCard = String(card.id);
+    select.checked = selectedCardIds.has(String(card.id));
+    select.setAttribute("aria-label", t("selectCard"));
+    selectLabel.append(select);
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.className = "delete-card";
+    remove.dataset.deleteCard = String(card.id);
+    remove.textContent = "×";
+    remove.setAttribute("aria-label", t("deleteCard"));
+    row.append(tag, question, answer, selectLabel, remove);
+    list.append(row);
+  });
+}
+
+function updateSelectionCount() {
+  const count = selectedCardIds.size;
+  document.querySelector("#selection-count").textContent = count ? `(${count})` : "";
 }
 
 function renderProgress() {
@@ -212,14 +351,12 @@ function updateGoal() {
   renderProgress();
 }
 
-function escapeHtml(value) {
-  const element = document.createElement("div");
-  element.textContent = value;
-  return element.innerHTML;
-}
-
-function openStudy(reviewOnly = false) {
-  studyQueue = reviewOnly ? cards.filter(card => card.mark === "missed") : [...cards];
+function openStudy(reviewOnly = false, useManualSelection = false) {
+  const manuallySelected = useManualSelection
+    ? cards.filter(card => selectedCardIds.has(String(card.id)))
+    : [];
+  const selection = manuallySelected.length ? manuallySelected : getFilteredCards();
+  studyQueue = reviewOnly ? selection.filter(card => card.mark === "missed") : selection;
   if (!studyQueue.length) {
     alert(reviewOnly ? t("noReview") : t("addBeforeStudy"));
     return;
@@ -297,6 +434,12 @@ function openSettings() {
   document.querySelector("#settings-dialog").showModal();
 }
 
+function openAddSubject() {
+  document.querySelector("#subject-status").textContent = "";
+  document.querySelector("#subject-dialog").showModal();
+  document.querySelector("#subject-name").focus();
+}
+
 document.querySelectorAll("[data-tab]").forEach(button => {
   button.addEventListener("click", () => switchTab(button.dataset.tab));
 });
@@ -309,13 +452,47 @@ document.querySelectorAll("[data-action]").forEach(button => {
     if (action === "close-study") document.querySelector("#study-dialog").close();
     if (action === "open-settings") openSettings();
     if (action === "close-settings") document.querySelector("#settings-dialog").close();
+    if (action === "add-subject") openAddSubject();
+    if (action === "close-subject-dialog") document.querySelector("#subject-dialog").close();
     if (action === "study") openStudy(false);
+    if (action === "study-selection") openStudy(false, true);
     if (action === "review") openStudy(true);
     if (action === "cards") switchTab("cards");
   });
 });
 
 document.querySelector("#search-input").addEventListener("input", event => renderCards(event.target.value));
+document.querySelector("#subject-filter").addEventListener("change", event => {
+  if (event.target.value) document.querySelector("#card-subject").value = event.target.value;
+  renderCards();
+});
+
+document.querySelector("#subject-form").addEventListener("submit", event => {
+  event.preventDefault();
+  const name = document.querySelector("#subject-name").value.trim();
+  const normalizedName = name.toLocaleLowerCase();
+  const alreadyExists = Object.keys(subjects).some(subject => subject.toLocaleLowerCase() === normalizedName);
+  if (!name) {
+    document.querySelector("#subject-status").textContent = t("subjectNameRequired");
+    return;
+  }
+  if (alreadyExists) {
+    document.querySelector("#subject-status").textContent = t("duplicateSubject");
+    return;
+  }
+
+  const color = subjectColorPalette[document.querySelector("#subject-color").value];
+  if (!color) return;
+  const subject = { name, color, initial: Array.from(name)[0].toLocaleUpperCase() };
+  customSubjects.push({ name, color });
+  subjects[name] = { color: subject.color, initial: subject.initial };
+  localStorage.setItem("studySubjects", JSON.stringify(customSubjects));
+  updateSubjectControls();
+  document.querySelector("#card-subject").value = name;
+  event.target.reset();
+  document.querySelector("#subject-dialog").close();
+  updateGoal();
+});
 
 document.querySelector("#settings-form").addEventListener("submit", async event => {
   event.preventDefault();
@@ -352,9 +529,28 @@ document.querySelector("#card-form").addEventListener("submit", event => {
   cards.unshift(card);
   saveCards();
   event.target.reset();
+  document.querySelector("#card-subject").value = card.subject;
   document.querySelector("#card-dialog").close();
   updateGoal();
   renderCards(document.querySelector("#search-input").value);
+});
+
+document.querySelector("#card-list").addEventListener("click", event => {
+  const remove = event.target.closest("[data-delete-card]");
+  if (!remove || !window.confirm(t("deleteConfirm"))) return;
+  cards = cards.filter(card => String(card.id) !== remove.dataset.deleteCard);
+  selectedCardIds.delete(remove.dataset.deleteCard);
+  saveCards();
+  updateGoal();
+  renderCards();
+});
+
+document.querySelector("#card-list").addEventListener("change", event => {
+  const checkbox = event.target.closest("[data-select-card]");
+  if (!checkbox) return;
+  if (checkbox.checked) selectedCardIds.add(checkbox.dataset.selectCard);
+  else selectedCardIds.delete(checkbox.dataset.selectCard);
+  updateSelectionCount();
 });
 
 document.querySelector("#flashcard").addEventListener("click", () => {
