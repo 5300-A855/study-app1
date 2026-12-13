@@ -516,6 +516,28 @@ document.querySelector("#settings-form").addEventListener("submit", async event 
   }
 });
 
+document.querySelector("#settings-form").addEventListener("submit", async event => {
+  event.preventDefault();
+  settings = {
+    language: document.querySelector("#language-setting").value,
+    theme: document.querySelector("#theme-setting").value,
+    accent: document.querySelector("#accent-setting").value,
+    alarmEnabled: document.querySelector("#alarm-enabled").checked,
+    alarmTime: document.querySelector("#alarm-time").value
+  };
+  localStorage.setItem("studySettings", JSON.stringify(settings));
+  applySettings();
+
+  const status = document.querySelector("#alarm-status");
+  status.textContent = t("savingSettings");
+  try {
+    status.textContent = await updateDailyReminder();
+  } catch (error) {
+    console.error("Could not update daily study reminder:", error);
+    status.textContent = t("alarmFailure");
+  }
+});
+
 document.querySelector("#card-form").addEventListener("submit", event => {
   event.preventDefault();
   const card = {
