@@ -246,6 +246,7 @@ dialog::backdrop { background: rgba(35,38,63,.35); backdrop-filter: blur(3px); }
 .dialog-heading h2 { margin: 0; font-size: 20px; }
 .close-button { width: 38px; height: 38px; border: 0; border-radius: 50%; background: #f1f2f7; color: #777b8e; font-size: 22px; }
 #card-form { display: grid; gap: 14px; }
+#settings-form { display: grid; gap: 13px; }
 #card-form label { display: grid; gap: 7px; color: #777b8e; font-size: 13px; font-weight: 800; }
 #card-form input, #card-form textarea, #card-form select {
   width: 100%;
@@ -286,3 +287,99 @@ dialog::backdrop { background: rgba(35,38,63,.35); backdrop-filter: blur(3px); }
   .study-grid { grid-template-columns: 1fr; }
   .study-card { min-height: 88px; }
 }
+
+:root {
+  --page: #f6f7fb;
+  --surface: #fff;
+  --text: #20243a;
+  --muted: #9297aa;
+  --border: #eceef5;
+  --accent: #6960d5;
+  --accent-deep: #5b52c9;
+  --accent-soft: #f0effd;
+  color: var(--text);
+  background: var(--page);
+}
+
+:root[data-accent="blue"] { --accent: #3978d4; --accent-deep: #285db0; --accent-soft: #eaf2ff; }
+:root[data-accent="green"] { --accent: #288b67; --accent-deep: #17684d; --accent-soft: #e8f6ef; }
+:root[data-accent="rose"] { --accent: #c85c82; --accent-deep: #a94368; --accent-soft: #fcebf1; }
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #171922;
+  --surface: #232634;
+  --text: #edf0fb;
+  --muted: #a9aec1;
+  --border: #343849;
+  --accent-soft: #34314f;
+}
+
+body, .app-shell { color: var(--text); background: var(--page); }
+.avatar, .add-button, .primary-button, .good { background: var(--accent); }
+.hero-card { background: linear-gradient(135deg, var(--accent), var(--accent-deep)); }
+.progress-ring::after { background: var(--accent-deep); }
+.text-button, .nav-item.active, .flashcard span { color: var(--accent); }
+.chart-bar { background: var(--accent); }
+.card-row .tag { color: var(--accent); background: var(--accent-soft); }
+.bottom-nav { border-color: var(--border); background: var(--surface); }
+
+.setting-control {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  min-height: 50px;
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 700;
+}
+.setting-control > span { display: grid; gap: 4px; }
+.setting-control small { color: var(--muted); font-size: 12px; font-weight: 400; }
+.setting-control select, .setting-control input[type="time"] {
+  min-width: 120px;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  padding: 9px 10px;
+  color: var(--text);
+  background: var(--surface);
+}
+.alarm-setting { padding: 5px 0; }
+.switch { position: relative; display: inline-flex; flex: 0 0 auto; }
+.switch input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.switch-track { width: 44px; height: 26px; border-radius: 999px; background: #c9cbd6; transition: background .15s; }
+.switch-track::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform .15s;
+}
+.switch input:checked + .switch-track { background: var(--accent); }
+.switch input:checked + .switch-track::after { transform: translateX(18px); }
+.switch input:focus-visible + .switch-track { outline: 3px solid var(--accent-soft); }
+.alarm-status { min-height: 18px; margin: 0; color: var(--muted); font-size: 12px; line-height: 1.4; }
+
+:root[data-theme="dark"] body,
+:root[data-theme="dark"] .app-shell { background: var(--page); }
+:root[data-theme="dark"] .study-card,
+:root[data-theme="dark"] .subject-row,
+:root[data-theme="dark"] .search,
+:root[data-theme="dark"] .card-row,
+:root[data-theme="dark"] .stat-card,
+:root[data-theme="dark"] .chart-card,
+:root[data-theme="dark"] dialog { color: var(--text); background: var(--surface); }
+:root[data-theme="dark"] .search input,
+:root[data-theme="dark"] #card-form input,
+:root[data-theme="dark"] #card-form textarea,
+:root[data-theme="dark"] #card-form select {
+  color: var(--text);
+  background: var(--surface);
+}
+:root[data-theme="dark"] .flashcard { color: var(--text); background: #1c1f2b; }
+:root[data-theme="dark"] .bottom-nav { background: rgba(35,38,52,.96); }
+:root[data-theme="dark"] .card-row .tag { color: #d3ceff; background: var(--accent-soft); }
+:root[data-theme="dark"] .answer-button.missed { color: #ffaaa0; background: #452b35; }
