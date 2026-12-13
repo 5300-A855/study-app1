@@ -9,7 +9,7 @@
 
 body {
   margin: 0;
-  min-width: 320px;
+  min-width: 280px;
   min-height: 100vh;
   background: #f6f7fb;
 }
@@ -383,3 +383,75 @@ body, .app-shell { color: var(--text); background: var(--page); }
 :root[data-theme="dark"] .bottom-nav { background: rgba(35,38,52,.96); }
 :root[data-theme="dark"] .card-row .tag { color: #d3ceff; background: var(--accent-soft); }
 :root[data-theme="dark"] .answer-button.missed { color: #ffaaa0; background: #452b35; }
+
+.section-actions { display: flex; align-items: center; gap: 8px; }
+.section-actions .text-button { padding: 6px 0; font-size: 12px; }
+.subject-row {
+  width: 100%;
+  border: 0;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.cards-selection { display: flex; gap: 10px; margin: -4px 0 14px; }
+.filter-label { flex: 1; min-width: 0; }
+.filter-label select {
+  width: 100%;
+  height: 46px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 0 12px;
+  color: var(--text);
+  background: var(--surface);
+}
+.selection-study-button {
+  min-width: 130px;
+  border: 0;
+  border-radius: 14px;
+  padding: 0 14px;
+  color: white;
+  background: var(--accent);
+  font-weight: 750;
+}
+.card-row { position: relative; padding-right: 96px; }
+.card-select-label {
+  position: absolute;
+  top: 21px;
+  right: 56px;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+}
+.card-select { width: 18px; height: 18px; accent-color: var(--accent); }
+.delete-card {
+  position: absolute;
+  top: 14px;
+  right: 12px;
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 11px;
+  color: #9297aa;
+  background: var(--page);
+  font-size: 22px;
+}
+#subject-form { display: grid; gap: 14px; }
+#subject-form label { display: grid; gap: 7px; color: #777b8e; font-size: 13px; font-weight: 800; }
+#subject-form input, #subject-form select {
+  width: 100%;
+  min-height: 46px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 10px 12px;
+  color: var(--text);
+  background: var(--surface);
+}
+:root[data-theme="dark"] #subject-form label { color: var(--muted); }
+
+@media (max-width: 390px) {
+  .section-actions { gap: 6px; }
+  .section-actions .text-button { font-size: 11px; }
+  .selection-study-button { min-width: 112px; padding-inline: 9px; font-size: 12px; }
+}

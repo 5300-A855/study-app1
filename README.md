@@ -7,6 +7,8 @@ A mobile-friendly offline study dashboard built with plain HTML, CSS, and JavaSc
 - Daily study goal
 - Subject overview
 - Eight subject categories
+- Create subjects with your own names and colors, add flashcards, and remove cards you do not need
+- Filter subjects, select individual cards, and study only your selection
 - Searchable flashcards
 - Add new cards
 - Flashcard study and quick review modes
