@@ -2,7 +2,11 @@ const subjects = {
   Mathematics: { color: "#6d64dc", initial: "M" },
   Science: { color: "#63adb1", initial: "S" },
   History: { color: "#e79a64", initial: "H" },
-  Literature: { color: "#dc7f9b", initial: "L" }
+  Literature: { color: "#dc7f9b", initial: "L" },
+  Geography: { color: "#56a88a", initial: "G" },
+  Biology: { color: "#4da66b", initial: "B" },
+  "Computer Science": { color: "#4b86d7", initial: "C" },
+  Languages: { color: "#b86fd1", initial: "A" }
 };
 
 const seedCards = [
@@ -10,7 +14,11 @@ const seedCards = [
   { id: 2, subject: "Science", question: "What process do plants use to make food?", answer: "Photosynthesis.", mark: "good" },
   { id: 3, subject: "History", question: "In which year did World War II end?", answer: "1945.", mark: "missed" },
   { id: 4, subject: "Literature", question: "Who wrote Romeo and Juliet?", answer: "William Shakespeare.", mark: "good" },
-  { id: 5, subject: "Mathematics", question: "What is the derivative of x²?", answer: "2x.", mark: "missed" }
+  { id: 5, subject: "Mathematics", question: "What is the derivative of x²?", answer: "2x.", mark: "missed" },
+  { id: 6, subject: "Geography", question: "What is the largest continent?", answer: "Asia.", mark: "missed" },
+  { id: 7, subject: "Biology", question: "What is the basic unit of life?", answer: "The cell.", mark: "good" },
+  { id: 8, subject: "Computer Science", question: "What does CPU stand for?", answer: "Central Processing Unit.", mark: "good" },
+  { id: 9, subject: "Languages", question: "What is a word with the opposite meaning called?", answer: "An antonym.", mark: "missed" }
 ];
 
 const savedCards = localStorage.getItem("studyCards");
