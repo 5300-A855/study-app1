@@ -11,6 +11,9 @@ A mobile-friendly offline study dashboard built with plain HTML, CSS, and JavaSc
 - Add new cards
 - Flashcard study and quick review modes
 - Local progress saved in the browser
+- English and Bengali interface languages
+- Light/dark themes and four accent colors
+- Daily Android study reminder notifications
 - Capacitor configuration for Android
 
 ## Run locally
@@ -27,7 +30,12 @@ Install dependencies and add or sync the Android platform:
 
 ```sh
 npm install
-npx capacitor add android
-npx capacitor sync android
-npx capacitor open android
+npx cap add android
+node scripts/configure-android-build.js
+npx cap sync android
+npx cap open android
 ```
+
+The Android build requests notification access when a reminder is enabled and
+Android's exact-alarm access when needed. Reminder delivery is subject to the
+device's notification and alarm permissions.

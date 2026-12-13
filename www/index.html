@@ -4,24 +4,24 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#f6f7fb" />
-    <title>My Study App</title>
+    <title data-i18n="appName">My Study App</title>
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
     <main class="app-shell">
       <header class="topbar">
         <div>
-          <p class="eyebrow">Good morning</p>
-          <h1 id="page-title">Today</h1>
+          <p class="eyebrow" data-i18n="greeting">Good morning</p>
+          <h1 id="page-title" data-i18n="today">Today</h1>
         </div>
-        <button class="avatar" type="button" aria-label="Open profile">JS</button>
+        <button class="avatar settings-trigger" type="button" data-action="open-settings" data-i18n-aria-label="settings" aria-label="Open settings">⚙</button>
       </header>
 
       <section id="today-view" class="view active" data-view="today">
         <article class="hero-card">
           <div>
-            <p class="hero-kicker">Daily goal</p>
-            <h2><span id="goal-count">0</span> / <span id="goal-target">20</span> cards</h2>
+            <p class="hero-kicker" data-i18n="dailyGoal">Daily goal</p>
+            <h2><span id="goal-count">0</span> / <span id="goal-target">20</span> <span data-i18n="cards">cards</span></h2>
           </div>
           <div class="progress-ring" id="progress-ring">
             <span id="goal-percent">0%</span>
@@ -29,13 +29,13 @@
         </article>
 
         <div class="section-heading">
-          <h2>Study</h2>
+          <h2 data-i18n="study">Study</h2>
         </div>
         <div class="study-grid">
           <button class="study-card flashcards" type="button" data-action="study">
             <span class="study-icon">Aa</span>
             <span>
-              <strong>Flashcards</strong>
+              <strong data-i18n="flashcards">Flashcards</strong>
               <small id="card-count">0 cards</small>
             </span>
             <span class="arrow">→</span>
@@ -43,16 +43,16 @@
           <button class="study-card review" type="button" data-action="review">
             <span class="study-icon">✓</span>
             <span>
-              <strong>Quick review</strong>
-              <small>Review marked cards</small>
+              <strong data-i18n="quickReview">Quick review</strong>
+              <small data-i18n="reviewMarked">Review marked cards</small>
             </span>
             <span class="arrow">→</span>
           </button>
         </div>
 
         <div class="section-heading">
-          <h2>Subjects</h2>
-          <button class="text-button" type="button" data-action="cards">View all</button>
+          <h2 data-i18n="subjects">Subjects</h2>
+          <button class="text-button" type="button" data-action="cards" data-i18n="viewAll">View all</button>
         </div>
         <div id="subject-list" class="subject-list"></div>
       </section>
@@ -61,9 +61,9 @@
         <div class="cards-toolbar">
           <label class="search">
             <span aria-hidden="true">⌕</span>
-            <input id="search-input" type="search" placeholder="Search cards" />
+            <input id="search-input" type="search" placeholder="Search cards" data-i18n-placeholder="searchCards" />
           </label>
-          <button class="add-button" type="button" data-action="add-card" aria-label="Add card">+</button>
+          <button class="add-button" type="button" data-action="add-card" data-i18n-aria-label="addCard" aria-label="Add card">+</button>
         </div>
         <div id="card-list" class="card-list"></div>
       </section>
@@ -71,22 +71,22 @@
       <section id="progress-view" class="view" data-view="progress">
         <div class="stats-grid">
           <article class="stat-card">
-            <p>Studied</p>
+            <p data-i18n="studied">Studied</p>
             <strong id="stat-studied">0</strong>
-            <small>cards</small>
+            <small data-i18n="cards">cards</small>
           </article>
           <article class="stat-card">
-            <p>Accuracy</p>
+            <p data-i18n="accuracy">Accuracy</p>
             <strong id="stat-accuracy">0%</strong>
-            <small>today</small>
+            <small data-i18n="todayLower">today</small>
           </article>
           <article class="stat-card">
-            <p>Streak</p>
+            <p data-i18n="streak">Streak</p>
             <strong id="stat-streak">0</strong>
-            <small>days</small>
+            <small data-i18n="days">days</small>
           </article>
         </div>
-        <div class="section-heading"><h2>Weekly activity</h2></div>
+        <div class="section-heading"><h2 data-i18n="weeklyActivity">Weekly activity</h2></div>
         <div class="chart-card">
           <div id="week-chart" class="week-chart"></div>
         </div>
@@ -94,13 +94,14 @@
 
       <nav class="bottom-nav" aria-label="Main navigation">
         <button class="nav-item active" type="button" data-tab="today">
-          <span aria-hidden="true">⌂</span><small>Today</small>
+          <span aria-hidden="true">⌂</span>          <small data-i18n="today">Today</small>
         </button>
         <button class="nav-item" type="button" data-tab="cards">
-          <span aria-hidden="true">▤</span><small>Cards</small>
+          <span aria-hidden="true">▤</span>
+          <small data-i18n="cardLibrary">Cards</small>
         </button>
         <button class="nav-item" type="button" data-tab="progress">
-          <span aria-hidden="true">⌁</span><small>Progress</small>
+          <span aria-hidden="true">⌁</span>          <small data-i18n="progress">Progress</small>
         </button>
       </nav>
     </main>
@@ -108,45 +109,93 @@
     <dialog id="card-dialog">
       <form id="card-form">
         <div class="dialog-heading">
-          <h2>Add a flashcard</h2>
-          <button class="close-button" type="button" data-action="close-dialog" aria-label="Close">×</button>
+          <h2 data-i18n="addFlashcard">Add a flashcard</h2>
+          <button class="close-button" type="button" data-action="close-dialog" data-i18n-aria-label="close" aria-label="Close">×</button>
         </div>
-        <label>Subject
+        <label><span data-i18n="subject">Subject</span>
           <select id="card-subject" required>
-            <option value="Mathematics">Mathematics</option>
-            <option value="Science">Science</option>
-            <option value="History">History</option>
-            <option value="Literature">Literature</option>
-            <option value="Geography">Geography</option>
-            <option value="Biology">Biology</option>
-            <option value="Computer Science">Computer Science</option>
-            <option value="Languages">Languages</option>
+            <option value="Mathematics" data-subject="Mathematics">Mathematics</option>
+            <option value="Science" data-subject="Science">Science</option>
+            <option value="History" data-subject="History">History</option>
+            <option value="Literature" data-subject="Literature">Literature</option>
+            <option value="Geography" data-subject="Geography">Geography</option>
+            <option value="Biology" data-subject="Biology">Biology</option>
+            <option value="Computer Science" data-subject="Computer Science">Computer Science</option>
+            <option value="Languages" data-subject="Languages">Languages</option>
           </select>
         </label>
-        <label>Question
-          <textarea id="card-question" required maxlength="180" placeholder="What do you want to remember?"></textarea>
+        <label><span data-i18n="question">Question</span>
+          <textarea id="card-question" required maxlength="180" placeholder="What do you want to remember?" data-i18n-placeholder="questionPlaceholder"></textarea>
         </label>
-        <label>Answer
-          <textarea id="card-answer" required maxlength="300" placeholder="Enter the answer"></textarea>
+        <label><span data-i18n="answer">Answer</span>
+          <textarea id="card-answer" required maxlength="300" placeholder="Enter the answer" data-i18n-placeholder="answerPlaceholder"></textarea>
         </label>
-        <button class="primary-button" type="submit">Add card</button>
+        <button class="primary-button" type="submit" data-i18n="addCard">Add card</button>
       </form>
     </dialog>
 
     <dialog id="study-dialog">
       <div class="study-header">
-        <button class="close-button" type="button" data-action="close-study" aria-label="Close">×</button>
+        <button class="close-button" type="button" data-action="close-study" data-i18n-aria-label="close" aria-label="Close">×</button>
         <span id="study-progress">1 / 1</span>
       </div>
       <button id="flashcard" class="flashcard" type="button" aria-label="Flip flashcard">
         <span id="flashcard-label">Question</span>
         <strong id="flashcard-text"></strong>
-        <small id="flip-hint">Tap to reveal answer</small>
+        <small id="flip-hint" data-i18n="tapReveal">Tap to reveal answer</small>
       </button>
       <div id="answer-actions" class="answer-actions">
-        <button type="button" class="answer-button missed" data-grade="missed">Again</button>
-        <button type="button" class="answer-button good" data-grade="good">Got it</button>
+        <button type="button" class="answer-button missed" data-grade="missed" data-i18n="again">Again</button>
+        <button type="button" class="answer-button good" data-grade="good" data-i18n="gotIt">Got it</button>
       </div>
+    </dialog>
+
+    <dialog id="settings-dialog">
+      <form id="settings-form">
+        <div class="dialog-heading">
+          <h2 data-i18n="settings">Settings</h2>
+          <button class="close-button" type="button" data-action="close-settings" data-i18n-aria-label="close" aria-label="Close">×</button>
+        </div>
+        <label class="setting-control">
+          <span data-i18n="language">Language</span>
+          <select id="language-setting">
+            <option value="en">English</option>
+            <option value="bn">বাংলা</option>
+          </select>
+        </label>
+        <label class="setting-control">
+          <span data-i18n="theme">Theme</span>
+          <select id="theme-setting">
+            <option value="light" data-i18n="light">Light</option>
+            <option value="dark" data-i18n="dark">Dark</option>
+          </select>
+        </label>
+        <label class="setting-control">
+          <span data-i18n="accentColor">Accent color</span>
+          <select id="accent-setting">
+            <option value="purple" data-i18n="purple">Purple</option>
+            <option value="blue" data-i18n="blue">Blue</option>
+            <option value="green" data-i18n="green">Green</option>
+            <option value="rose" data-i18n="rose">Rose</option>
+          </select>
+        </label>
+        <div class="setting-control alarm-setting">
+          <span>
+            <strong data-i18n="dailyReminder">Daily study reminder</strong>
+            <small data-i18n="reminderDescription">Get a notification at your chosen time</small>
+          </span>
+          <label class="switch" data-i18n-aria-label="dailyReminder" aria-label="Daily study reminder">
+            <input id="alarm-enabled" type="checkbox" />
+            <span class="switch-track"></span>
+          </label>
+        </div>
+        <label class="setting-control" for="alarm-time">
+          <span data-i18n="reminderTime">Reminder time</span>
+          <input id="alarm-time" type="time" value="19:00" required />
+        </label>
+        <p id="alarm-status" class="alarm-status" role="status"></p>
+        <button class="primary-button" type="submit" data-i18n="saveSettings">Save settings</button>
+      </form>
     </dialog>
 
     <script src="app.js"></script>
