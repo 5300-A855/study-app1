@@ -1,0 +1,17 @@
+{
+  "name": "study-app",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "start": "npx serve www",
+    "sync": "npx capacitor sync"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.1.2",
+    "@capacitor/core": "^6.1.2",
+    "@capacitor/share": "^6.0.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.1.2"
+  }
+}
