@@ -352,6 +352,7 @@ body, .app-shell { color: var(--text); background: var(--page); }
   background: var(--accent-soft);
   font-weight: 750;
 }
+.imported-ringtone-name { color: var(--muted); overflow-wrap: anywhere; }
 .alarm-setting { padding: 5px 0; }
 .switch { position: relative; display: inline-flex; flex: 0 0 auto; }
 .switch input { position: absolute; width: 1px; height: 1px; opacity: 0; }

@@ -65,6 +65,11 @@ const translations = {
     saveSettings: "Save settings", savingSettings: "Saving settings and reminder…",
     reminderRingtone: "Reminder ringtone",
     defaultRingtone: "Device default", chimeRingtone: "Gentle chime", testNotification: "Send test notification",
+    importedRingtone: "Imported ringtone", importRingtone: "Import from device",
+    noImportedRingtone: "No ringtone imported", importRingtoneNativeOnly: "Import ringtones in the installed Android app.",
+    ringtoneImported: "Imported {name}. Save settings to use it.",
+    ringtoneImportCancelled: "Ringtone selection cancelled.",
+    ringtoneImportFailed: "Could not import that ringtone. Please select an audio file stored on this device.",
     oneCard: "{count} card", manyCards: "{count} cards",
     studySubject: "Study", emptySubject: "Empty", noCards: "No cards found",
     noCardsHint: "Try another search or add a new card.", noReview: "No cards need review.",
@@ -105,6 +110,11 @@ const translations = {
     saveSettings: "সেটিংস সংরক্ষণ", savingSettings: "সেটিংস ও অ্যালার্ম সংরক্ষণ হচ্ছে…",
     reminderRingtone: "অ্যালার্মের রিংটোন",
     defaultRingtone: "ডিভাইসের ডিফল্ট", chimeRingtone: "মৃদু ঘণ্টাধ্বনি", testNotification: "পরীক্ষামূলক বিজ্ঞপ্তি পাঠান",
+    importedRingtone: "আমদানি করা রিংটোন", importRingtone: "ডিভাইস থেকে আমদানি করুন",
+    noImportedRingtone: "কোনো রিংটোন আমদানি করা হয়নি", importRingtoneNativeOnly: "ইনস্টল করা Android অ্যাপে রিংটোন আমদানি করুন।",
+    ringtoneImported: "{name} আমদানি হয়েছে। ব্যবহার করতে সেটিংস সংরক্ষণ করুন।",
+    ringtoneImportCancelled: "রিংটোন নির্বাচন বাতিল হয়েছে।",
+    ringtoneImportFailed: "রিংটোন আমদানি করা যায়নি। ডিভাইসে থাকা একটি অডিও ফাইল নির্বাচন করুন।",
     oneCard: "{count}টি কার্ড", manyCards: "{count}টি কার্ড",
     studySubject: "পড়ুন", emptySubject: "খালি", noCards: "কোনো কার্ড পাওয়া যায়নি",
     noCardsHint: "অন্য কিছু খুঁজুন অথবা নতুন কার্ড যোগ করুন।", noReview: "পুনরালোচনার জন্য কোনো কার্ড নেই।",
@@ -141,7 +151,8 @@ let daily = JSON.parse(localStorage.getItem("studyDaily") || '{"studied":0,"corr
 let settings = Object.assign({
   language: "en", theme: "light", accent: "purple", alarmEnabled: false, alarmTime: "19:00", alarmRingtone: "default"
 }, JSON.parse(localStorage.getItem("studySettings") || "{}"));
-if (!["default", "chime"].includes(settings.alarmRingtone)) settings.alarmRingtone = "default";
+if (!["default", "chime", "custom"].includes(settings.alarmRingtone)) settings.alarmRingtone = "default";
+if (settings.alarmRingtone === "custom" && !settings.customRingtoneChannelId) settings.alarmRingtone = "default";
 let studyQueue = [];
 const selectedCardIds = new Set();
 let studyIndex = 0;
@@ -215,6 +226,7 @@ function applySettings() {
   document.querySelector("#alarm-enabled").checked = settings.alarmEnabled;
   document.querySelector("#alarm-time").value = settings.alarmTime;
   document.querySelector("#alarm-ringtone").value = settings.alarmRingtone;
+  document.querySelector("#imported-ringtone-name").textContent = settings.customRingtoneName || t("noImportedRingtone");
   document.querySelector("#flashcard-label").textContent = t("questionLabel");
   document.querySelector("#flip-hint").textContent = t("tapReveal");
   updateGoal();
@@ -403,10 +415,12 @@ function getLocalNotifications() {
 }
 
 function getReminderChannelId() {
+  if (settings.alarmRingtone === "custom") return settings.customRingtoneChannelId;
   return `${notificationChannelPrefix}-${settings.alarmRingtone}`;
 }
 
 async function ensureReminderChannel(notifications) {
+  if (settings.alarmRingtone === "custom") return;
   if (window.Capacitor?.getPlatform?.() !== "android" || typeof notifications.createChannel !== "function") return;
   const channel = {
     id: getReminderChannelId(),
@@ -416,6 +430,39 @@ async function ensureReminderChannel(notifications) {
   };
   if (settings.alarmRingtone === "chime") channel.sound = "study_chime.wav";
   await notifications.createChannel(channel);
+}
+
+async function importRingtone() {
+  const capacitor = window.Capacitor;
+  const picker = capacitor?.isNativePlatform?.()
+    ? capacitor.Plugins?.RingtonePicker || capacitor.registerPlugin("RingtonePicker")
+    : null;
+  if (!picker) {
+    document.querySelector("#alarm-status").textContent = t("importRingtoneNativeOnly");
+    return;
+  }
+
+  const status = document.querySelector("#alarm-status");
+  status.textContent = t("savingSettings");
+  try {
+    const result = await picker.pickRingtone();
+    if (result.cancelled) {
+      status.textContent = t("ringtoneImportCancelled");
+      return;
+    }
+    settings = {
+      ...settings,
+      alarmRingtone: "custom",
+      customRingtoneName: result.name,
+      customRingtoneChannelId: result.channelId
+    };
+    localStorage.setItem("studySettings", JSON.stringify(settings));
+    applySettings();
+    status.textContent = t("ringtoneImported").replace("{name}", result.name);
+  } catch (error) {
+    console.error("Could not import study reminder ringtone:", error);
+    status.textContent = t("ringtoneImportFailed");
+  }
 }
 
 async function updateDailyReminder() {
@@ -507,6 +554,7 @@ document.querySelectorAll("[data-action]").forEach(button => {
     if (action === "close-study") document.querySelector("#study-dialog").close();
     if (action === "open-settings") openSettings();
     if (action === "close-settings") document.querySelector("#settings-dialog").close();
+    if (action === "import-ringtone") importRingtone();
     if (action === "test-notification") {
       const status = document.querySelector("#alarm-status");
       status.textContent = t("savingSettings");

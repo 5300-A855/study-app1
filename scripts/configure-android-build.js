@@ -4,14 +4,31 @@ const path = require("node:path");
 const manifestPath = path.join("android", "app", "src", "main", "AndroidManifest.xml");
 const gradlePath = path.join("android", "app", "build.gradle");
 const rawResourcesPath = path.join("android", "app", "src", "main", "res", "raw");
+const androidSourceRoot = path.join("android", "app", "src", "main", "java");
 const manifestPermission = '<uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />';
 const appVersion = require("../package.json").version;
+const appId = require("../capacitor.config.json").appId;
 const version = appVersion.match(/^(\d+)\.(\d+)\.(\d+)$/);
 
 if (!version) throw new Error(`Expected a semantic app version, received: ${appVersion}`);
 if (!fs.existsSync(manifestPath)) throw new Error(`Android manifest not found: ${manifestPath}`);
 if (!fs.existsSync(gradlePath)) throw new Error(`Android Gradle file not found: ${gradlePath}`);
 fs.mkdirSync(rawResourcesPath, { recursive: true });
+const appPackagePath = path.join(androidSourceRoot, ...appId.split("."));
+const mainActivityPath = path.join(appPackagePath, "MainActivity.java");
+const ringtonePluginPath = path.join(appPackagePath, "RingtonePickerPlugin.java");
+if (!fs.existsSync(mainActivityPath)) throw new Error(`Android MainActivity not found: ${mainActivityPath}`);
+const nativePlugin = fs.readFileSync(path.join(__dirname, "..", "native", "RingtonePickerPlugin.java"), "utf8")
+  .replace("package com.mystudy.app;", `package ${appId};`);
+fs.mkdirSync(appPackagePath, { recursive: true });
+fs.writeFileSync(ringtonePluginPath, nativePlugin);
+let mainActivity = fs.readFileSync(mainActivityPath, "utf8");
+if (!mainActivity.includes("registerPlugin(RingtonePickerPlugin.class);")) {
+  const onCreateCall = "super.onCreate(savedInstanceState);";
+  if (!mainActivity.includes(onCreateCall)) throw new Error("Android MainActivity has no onCreate method to register ringtone picker");
+  mainActivity = mainActivity.replace(onCreateCall, `registerPlugin(RingtonePickerPlugin.class);\n        ${onCreateCall}`);
+  fs.writeFileSync(mainActivityPath, mainActivity);
+}
 
 const sampleRate = 22050;
 const duration = 0.8;

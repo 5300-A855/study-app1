@@ -16,6 +16,7 @@ A mobile-friendly offline study dashboard built with plain HTML, CSS, and JavaSc
 - English and Bengali interface languages
 - Light/dark themes and four accent colors
 - Daily Android study reminders with selectable device-default or gentle-chime ringtone
+- Import an audio ringtone from the Android device picker for study reminders
 - Test notifications to verify notification permissions and sound
 - Capacitor configuration for Android
 
@@ -44,3 +45,6 @@ Android's exact-alarm access when needed. Reminder delivery is subject to the
 device's notification and alarm permissions. Use **Send test notification** in
 Settings to verify notification delivery and the selected ringtone. The gentle
 chime is generated into Android's raw resources during the build.
+Imported ringtones are selected through Android's document picker and stored as
+notification-channel sounds; choose the imported tone in Settings and save to
+apply it to the daily reminder.
