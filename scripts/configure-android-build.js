@@ -24,9 +24,20 @@ fs.mkdirSync(appPackagePath, { recursive: true });
 fs.writeFileSync(ringtonePluginPath, nativePlugin);
 let mainActivity = fs.readFileSync(mainActivityPath, "utf8");
 if (!mainActivity.includes("registerPlugin(RingtonePickerPlugin.class);")) {
-  const onCreateCall = "super.onCreate(savedInstanceState);";
-  if (!mainActivity.includes(onCreateCall)) throw new Error("Android MainActivity has no onCreate method to register ringtone picker");
-  mainActivity = mainActivity.replace(onCreateCall, `registerPlugin(RingtonePickerPlugin.class);\n        ${onCreateCall}`);
+  const onCreateCall = /super\.onCreate\s*\(\s*savedInstanceState\s*\)\s*;/;
+  if (onCreateCall.test(mainActivity)) {
+    mainActivity = mainActivity.replace(onCreateCall, "registerPlugin(RingtonePickerPlugin.class);\n        $&");
+  } else {
+    const classDeclaration = /(public\s+class\s+MainActivity\s+extends\s+BridgeActivity\s*\{)/;
+    if (!classDeclaration.test(mainActivity)) throw new Error("Android MainActivity has no supported class declaration");
+    if (!mainActivity.includes("import android.os.Bundle;")) {
+      mainActivity = mainActivity.replace(/^(package\s+[^;]+;)/m, "$1\n\nimport android.os.Bundle;");
+    }
+    mainActivity = mainActivity.replace(
+      classDeclaration,
+      "$1\n    @Override\n    protected void onCreate(Bundle savedInstanceState) {\n        registerPlugin(RingtonePickerPlugin.class);\n        super.onCreate(savedInstanceState);\n    }\n"
+    );
+  }
   fs.writeFileSync(mainActivityPath, mainActivity);
 }
 
