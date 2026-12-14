@@ -612,6 +612,7 @@ document.querySelector("#subject-form").addEventListener("submit", event => {
 document.querySelector("#settings-form").addEventListener("submit", async event => {
   event.preventDefault();
   settings = {
+    ...settings,
     language: document.querySelector("#language-setting").value,
     theme: document.querySelector("#theme-setting").value,
     accent: document.querySelector("#accent-setting").value,
