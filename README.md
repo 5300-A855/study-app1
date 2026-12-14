@@ -15,7 +15,8 @@ A mobile-friendly offline study dashboard built with plain HTML, CSS, and JavaSc
 - Local progress saved in the browser
 - English and Bengali interface languages
 - Light/dark themes and four accent colors
-- Daily Android study reminder notifications
+- Daily Android study reminders with selectable device-default or gentle-chime ringtone
+- Test notifications to verify notification permissions and sound
 - Capacitor configuration for Android
 
 ## Run locally
@@ -40,4 +41,6 @@ npx cap open android
 
 The Android build requests notification access when a reminder is enabled and
 Android's exact-alarm access when needed. Reminder delivery is subject to the
-device's notification and alarm permissions.
+device's notification and alarm permissions. Use **Send test notification** in
+Settings to verify notification delivery and the selected ringtone. The gentle
+chime is generated into Android's raw resources during the build.

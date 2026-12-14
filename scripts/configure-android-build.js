@@ -3,6 +3,7 @@ const path = require("node:path");
 
 const manifestPath = path.join("android", "app", "src", "main", "AndroidManifest.xml");
 const gradlePath = path.join("android", "app", "build.gradle");
+const rawResourcesPath = path.join("android", "app", "src", "main", "res", "raw");
 const manifestPermission = '<uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />';
 const appVersion = require("../package.json").version;
 const version = appVersion.match(/^(\d+)\.(\d+)\.(\d+)$/);
@@ -10,6 +11,31 @@ const version = appVersion.match(/^(\d+)\.(\d+)\.(\d+)$/);
 if (!version) throw new Error(`Expected a semantic app version, received: ${appVersion}`);
 if (!fs.existsSync(manifestPath)) throw new Error(`Android manifest not found: ${manifestPath}`);
 if (!fs.existsSync(gradlePath)) throw new Error(`Android Gradle file not found: ${gradlePath}`);
+fs.mkdirSync(rawResourcesPath, { recursive: true });
+
+const sampleRate = 22050;
+const duration = 0.8;
+const sampleCount = Math.floor(sampleRate * duration);
+const wav = Buffer.alloc(44 + sampleCount * 2);
+wav.write("RIFF", 0);
+wav.writeUInt32LE(wav.length - 8, 4);
+wav.write("WAVEfmt ", 8);
+wav.writeUInt32LE(16, 16);
+wav.writeUInt16LE(1, 20);
+wav.writeUInt16LE(1, 22);
+wav.writeUInt32LE(sampleRate, 24);
+wav.writeUInt32LE(sampleRate * 2, 28);
+wav.writeUInt16LE(2, 32);
+wav.writeUInt16LE(16, 34);
+wav.write("data", 36);
+wav.writeUInt32LE(sampleCount * 2, 40);
+for (let index = 0; index < sampleCount; index += 1) {
+  const time = index / sampleRate;
+  const fade = Math.min(1, time * 25, (duration - time) * 4);
+  const tone = Math.sin(2 * Math.PI * 880 * time) + 0.45 * Math.sin(2 * Math.PI * 1175 * time);
+  wav.writeInt16LE(Math.round(tone * fade * 7000), 44 + index * 2);
+}
+fs.writeFileSync(path.join(rawResourcesPath, "study_chime.wav"), wav);
 
 const manifest = fs.readFileSync(manifestPath, "utf8");
 const openingTag = manifest.match(/<manifest\b[^>]*>/);
