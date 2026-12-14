@@ -223,6 +223,14 @@
           <span data-i18n="reminderTime">Reminder time</span>
           <input id="alarm-time" type="time" value="19:00" required />
         </label>
+        <label class="setting-control" for="alarm-ringtone">
+          <span data-i18n="reminderRingtone">Reminder ringtone</span>
+          <select id="alarm-ringtone">
+            <option value="default" data-i18n="defaultRingtone">Device default</option>
+            <option value="chime" data-i18n="chimeRingtone">Gentle chime</option>
+          </select>
+        </label>
+        <button class="secondary-button" type="button" data-action="test-notification" data-i18n="testNotification">Send test notification</button>
         <p id="alarm-status" class="alarm-status" role="status"></p>
         <button class="primary-button" type="submit" data-i18n="saveSettings">Save settings</button>
       </form>

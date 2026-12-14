@@ -343,6 +343,15 @@ body, .app-shell { color: var(--text); background: var(--page); }
   color: var(--text);
   background: var(--surface);
 }
+.setting-control select { max-width: 190px; }
+.secondary-button {
+  min-height: 44px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  color: var(--accent);
+  background: var(--accent-soft);
+  font-weight: 750;
+}
 .alarm-setting { padding: 5px 0; }
 .switch { position: relative; display: inline-flex; flex: 0 0 auto; }
 .switch input { position: absolute; width: 1px; height: 1px; opacity: 0; }

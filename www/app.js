@@ -63,6 +63,8 @@ const translations = {
     green: "Green", rose: "Rose", dailyReminder: "Daily study reminder",
     reminderDescription: "Get a notification at your chosen time", reminderTime: "Reminder time",
     saveSettings: "Save settings", savingSettings: "Saving settings and reminder…",
+    reminderRingtone: "Reminder ringtone",
+    defaultRingtone: "Device default", chimeRingtone: "Gentle chime", testNotification: "Send test notification",
     oneCard: "{count} card", manyCards: "{count} cards",
     studySubject: "Study", emptySubject: "Empty", noCards: "No cards found",
     noCardsHint: "Try another search or add a new card.", noReview: "No cards need review.",
@@ -72,6 +74,9 @@ const translations = {
     permissionDenied: "Notification permission is off. Allow notifications in Android settings, then save again.",
     alarmApproximate: "Reminder saved; Android may deliver it a little later unless exact alarms are allowed.",
     alarmFailure: "Could not schedule the reminder. Please try again.",
+    testNotificationSent: "Test notification sent. Check your notification tray.",
+    testNotificationFailure: "Could not send a test notification. Please check notification permission.",
+    testNotificationNativeOnly: "Test notifications are available in the installed Android app.",
     reminderTitle: "Study time", reminderBody: "Your daily study reminder is here.",
     mathematics: "Mathematics", science: "Science", history: "History", literature: "Literature",
     geography: "Geography", biology: "Biology", computerScience: "Computer Science", languages: "Languages"
@@ -98,6 +103,8 @@ const translations = {
     green: "সবুজ", rose: "গোলাপি", dailyReminder: "প্রতিদিনের পড়ার অ্যালার্ম",
     reminderDescription: "নির্বাচিত সময়ে বিজ্ঞপ্তি পান", reminderTime: "অ্যালার্মের সময়",
     saveSettings: "সেটিংস সংরক্ষণ", savingSettings: "সেটিংস ও অ্যালার্ম সংরক্ষণ হচ্ছে…",
+    reminderRingtone: "অ্যালার্মের রিংটোন",
+    defaultRingtone: "ডিভাইসের ডিফল্ট", chimeRingtone: "মৃদু ঘণ্টাধ্বনি", testNotification: "পরীক্ষামূলক বিজ্ঞপ্তি পাঠান",
     oneCard: "{count}টি কার্ড", manyCards: "{count}টি কার্ড",
     studySubject: "পড়ুন", emptySubject: "খালি", noCards: "কোনো কার্ড পাওয়া যায়নি",
     noCardsHint: "অন্য কিছু খুঁজুন অথবা নতুন কার্ড যোগ করুন।", noReview: "পুনরালোচনার জন্য কোনো কার্ড নেই।",
@@ -107,6 +114,9 @@ const translations = {
     permissionDenied: "বিজ্ঞপ্তির অনুমতি বন্ধ। Android সেটিংসে অনুমতি দিয়ে আবার সংরক্ষণ করুন।",
     alarmApproximate: "অ্যালার্ম সেট হয়েছে; সঠিক অ্যালার্মের অনুমতি না থাকলে Android কিছুটা দেরিতে দিতে পারে।",
     alarmFailure: "অ্যালার্ম সেট করা যায়নি। আবার চেষ্টা করুন।",
+    testNotificationSent: "পরীক্ষামূলক বিজ্ঞপ্তি পাঠানো হয়েছে। বিজ্ঞপ্তি ট্রে দেখুন।",
+    testNotificationFailure: "পরীক্ষামূলক বিজ্ঞপ্তি পাঠানো যায়নি। বিজ্ঞপ্তির অনুমতি পরীক্ষা করুন।",
+    testNotificationNativeOnly: "পরীক্ষামূলক বিজ্ঞপ্তি ইনস্টল করা Android অ্যাপে পাওয়া যাবে।",
     reminderTitle: "পড়ার সময়", reminderBody: "আপনার প্রতিদিনের পড়ার অ্যালার্ম।",
     mathematics: "গণিত", science: "বিজ্ঞান", history: "ইতিহাস", literature: "সাহিত্য",
     geography: "ভূগোল", biology: "জীববিজ্ঞান", computerScience: "কম্পিউটার বিজ্ঞান", languages: "ভাষা"
@@ -128,12 +138,17 @@ const seedCards = [
 const savedCards = localStorage.getItem("studyCards");
 let cards = savedCards ? JSON.parse(savedCards) : seedCards;
 let daily = JSON.parse(localStorage.getItem("studyDaily") || '{"studied":0,"correct":0,"incorrect":0}');
-let settings = JSON.parse(localStorage.getItem("studySettings") || '{"language":"en","theme":"light","accent":"purple","alarmEnabled":false,"alarmTime":"19:00"}');
+let settings = Object.assign({
+  language: "en", theme: "light", accent: "purple", alarmEnabled: false, alarmTime: "19:00", alarmRingtone: "default"
+}, JSON.parse(localStorage.getItem("studySettings") || "{}"));
+if (!["default", "chime"].includes(settings.alarmRingtone)) settings.alarmRingtone = "default";
 let studyQueue = [];
 const selectedCardIds = new Set();
 let studyIndex = 0;
 let showingAnswer = false;
 const alarmNotificationId = 53001;
+const testNotificationId = 53002;
+const notificationChannelPrefix = "study-reminders";
 let localNotificationsPlugin;
 
 function t(key) {
@@ -199,6 +214,7 @@ function applySettings() {
   document.querySelector("#accent-setting").value = settings.accent;
   document.querySelector("#alarm-enabled").checked = settings.alarmEnabled;
   document.querySelector("#alarm-time").value = settings.alarmTime;
+  document.querySelector("#alarm-ringtone").value = settings.alarmRingtone;
   document.querySelector("#flashcard-label").textContent = t("questionLabel");
   document.querySelector("#flip-hint").textContent = t("tapReveal");
   updateGoal();
@@ -386,6 +402,22 @@ function getLocalNotifications() {
   return localNotificationsPlugin;
 }
 
+function getReminderChannelId() {
+  return `${notificationChannelPrefix}-${settings.alarmRingtone}`;
+}
+
+async function ensureReminderChannel(notifications) {
+  if (window.Capacitor?.getPlatform?.() !== "android" || typeof notifications.createChannel !== "function") return;
+  const channel = {
+    id: getReminderChannelId(),
+    name: t("dailyReminder"),
+    description: t("reminderDescription"),
+    importance: 4
+  };
+  if (settings.alarmRingtone === "chime") channel.sound = "study_chime.wav";
+  await notifications.createChannel(channel);
+}
+
 async function updateDailyReminder() {
   const notifications = getLocalNotifications();
   if (!notifications) return settings.alarmEnabled ? t("alarmNativeOnly") : t("alarmDisabled");
@@ -399,6 +431,7 @@ async function updateDailyReminder() {
   }
   if (permission.display !== "granted") return t("permissionDenied");
 
+  await ensureReminderChannel(notifications);
   let exactAlarmAllowed = true;
   const isAndroid = window.Capacitor?.getPlatform?.() === "android";
   if (isAndroid && typeof notifications.checkExactNotificationSetting === "function") {
@@ -420,6 +453,7 @@ async function updateDailyReminder() {
       title: t("reminderTitle"),
       body: t("reminderBody"),
       schedule: { at, repeats: true },
+      channelId: getReminderChannelId(),
       extra: { type: "daily-study-reminder" }
     }]
   });
@@ -427,6 +461,27 @@ async function updateDailyReminder() {
   return exactAlarmAllowed
     ? t("alarmScheduled").replace("{time}", settings.alarmTime)
     : t("alarmApproximate");
+}
+
+async function sendTestNotification() {
+  const notifications = getLocalNotifications();
+  if (!notifications) throw new Error(t("alarmNativeOnly"));
+
+  let permission = await notifications.checkPermissions();
+  if (permission.display !== "granted") permission = await notifications.requestPermissions();
+  if (permission.display !== "granted") throw new Error(t("permissionDenied"));
+
+  await ensureReminderChannel(notifications);
+  await notifications.schedule({
+    notifications: [{
+      id: testNotificationId,
+      title: t("reminderTitle"),
+      body: t("reminderBody"),
+      schedule: { at: new Date(Date.now() + 1000) },
+      channelId: getReminderChannelId(),
+      extra: { type: "study-reminder-test" }
+    }]
+  });
 }
 
 function openSettings() {
@@ -452,6 +507,18 @@ document.querySelectorAll("[data-action]").forEach(button => {
     if (action === "close-study") document.querySelector("#study-dialog").close();
     if (action === "open-settings") openSettings();
     if (action === "close-settings") document.querySelector("#settings-dialog").close();
+    if (action === "test-notification") {
+      const status = document.querySelector("#alarm-status");
+      status.textContent = t("savingSettings");
+      sendTestNotification().then(() => {
+        status.textContent = t("testNotificationSent");
+      }).catch(error => {
+        console.error("Could not send study reminder test notification:", error);
+        if (error.message === t("alarmNativeOnly")) status.textContent = t("testNotificationNativeOnly");
+        else if (error.message === t("permissionDenied")) status.textContent = t("permissionDenied");
+        else status.textContent = t("testNotificationFailure");
+      });
+    }
     if (action === "add-subject") openAddSubject();
     if (action === "close-subject-dialog") document.querySelector("#subject-dialog").close();
     if (action === "study") openStudy(false);
@@ -501,29 +568,8 @@ document.querySelector("#settings-form").addEventListener("submit", async event 
     theme: document.querySelector("#theme-setting").value,
     accent: document.querySelector("#accent-setting").value,
     alarmEnabled: document.querySelector("#alarm-enabled").checked,
-    alarmTime: document.querySelector("#alarm-time").value
-  };
-  localStorage.setItem("studySettings", JSON.stringify(settings));
-  applySettings();
-
-  const status = document.querySelector("#alarm-status");
-  status.textContent = t("savingSettings");
-  try {
-    status.textContent = await updateDailyReminder();
-  } catch (error) {
-    console.error("Could not update daily study reminder:", error);
-    status.textContent = t("alarmFailure");
-  }
-});
-
-document.querySelector("#settings-form").addEventListener("submit", async event => {
-  event.preventDefault();
-  settings = {
-    language: document.querySelector("#language-setting").value,
-    theme: document.querySelector("#theme-setting").value,
-    accent: document.querySelector("#accent-setting").value,
-    alarmEnabled: document.querySelector("#alarm-enabled").checked,
-    alarmTime: document.querySelector("#alarm-time").value
+    alarmTime: document.querySelector("#alarm-time").value,
+    alarmRingtone: document.querySelector("#alarm-ringtone").value
   };
   localStorage.setItem("studySettings", JSON.stringify(settings));
   applySettings();
