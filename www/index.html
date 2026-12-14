@@ -228,8 +228,11 @@
           <select id="alarm-ringtone">
             <option value="default" data-i18n="defaultRingtone">Device default</option>
             <option value="chime" data-i18n="chimeRingtone">Gentle chime</option>
+            <option value="custom" data-i18n="importedRingtone">Imported ringtone</option>
           </select>
         </label>
+        <button class="secondary-button" type="button" data-action="import-ringtone" data-i18n="importRingtone">Import from device</button>
+        <small id="imported-ringtone-name" class="imported-ringtone-name" data-i18n="noImportedRingtone">No ringtone imported</small>
         <button class="secondary-button" type="button" data-action="test-notification" data-i18n="testNotification">Send test notification</button>
         <p id="alarm-status" class="alarm-status" role="status"></p>
         <button class="primary-button" type="submit" data-i18n="saveSettings">Save settings</button>
